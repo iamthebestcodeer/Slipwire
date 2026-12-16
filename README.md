@@ -2,6 +2,8 @@
 
 Thirty precision courses built in C# with Raylib-cs and .NET 11 Native AOT.
 
+![Short Circuit, the first of 30 courses](docs/gameplay.png)
+
 Use WASD or the arrow keys to dodge the blue patrols, collect every gold coin and reach the flag. Green checkpoint pads save collected coins. Watch for spinning arms and crossing patrols. The start and finish can be on any side of the board. A gold segment under the course title marks a stage cleared without dying. The timer starts with your first move.
 
 - R retries the stage. It resets your checkpoint and keeps your deaths.
@@ -31,6 +33,12 @@ DOTNET_PROCESSOR_COUNT=3 taskset -c 0-2 dotnet publish -c Release -r linux-x64 -
 ```
 
 The launcher restricts the process to logical CPUs 0–2, disables Mesa's shader cache worker and selects the integrated GPU at PCI 00:02.0 when available on display 0. Keep the native library and assets alongside the executable.
+
+## Packaging
+
+On Linux, install `squashfs-tools`, `dpkg-dev` and `curl`, then run `./packaging/linux.sh`. The script builds a fresh Native AOT executable and places both packages in `dist/`. It verifies the AppImage runtime against a pinned SHA-256. Supply that runtime via `APPIMAGE_RUNTIME` if the upstream continuous build changes.
+
+On Windows, install NSIS, publish the Windows binary as described above, create the `dist` directory, and run `makensis packaging/windows.nsi`. The Windows workflow checks installation, simulation performance and uninstallation.
 
 ## Development
 
