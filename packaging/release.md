@@ -1,6 +1,6 @@
-### Coin saves on every green tile
+### Automatic saving and resume
 
-Return to the start, touch a checkpoint, or visit the finish before collecting every coin to save your progress. A chime and “COINS SAVED!” confirm the save. After a death you keep the saved coins. The middle checkpoint still controls where you respawn. Pressing R clears the stage’s saved coins.
+Slipwire now saves your run on this device after every coin pickup, checkpoint, collision and level clear. Closing the game also saves your position and time. Press Esc on the pause screen to resume. Green tiles still protect your coins from being lost on death. Starting a new run replaces the previous save.
 
 Slipwire has 30 original courses, 30 electronic tracks, checkpoint saves within levels and a gold mark for every deathless clear. The game targets 120 FPS and runs a fixed 120 Hz simulation.
 

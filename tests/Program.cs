@@ -1,1 +1,2 @@
 Checks.RunAll();
+SaveChecks.Verify();

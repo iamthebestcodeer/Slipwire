@@ -14,12 +14,18 @@ Use WASD or the arrow keys to dodge the blue patrols, collect every gold coin an
 - F11 toggles borderless fullscreen.
 - Enter starts another run after victory.
 
+## Autosave
+
+Each pickup, checkpoint, death and level clear is saved immediately. Closing the game also records your current position and time. Reopen the game and press Esc to resume a paused run. Coins picked up since your last green tile survive quitting, but you still lose them on death. Starting a new run replaces your previous run.
+
+Windows stores the save in `%LOCALAPPDATA%\Slipwire\progress.json`. Linux uses `$XDG_DATA_HOME/Slipwire/progress.json`, usually `~/.local/share/Slipwire/progress.json`. The AppImage and Debian package share the same save for each user.
+
 ## Play a release
 
 [GitHub Releases](https://github.com/iamthebestcodeer/Slipwire/releases/latest) provides self-contained x64 builds. No .NET installation is required to play.
 
 - On Windows, run the setup executable and launch Slipwire from the Start menu. The installer is unsigned and installs for your user account.
-- On Linux, make the AppImage executable and run it, or install the Debian package with `sudo apt install ./slipwire_1.0.1_amd64.deb`. Both require a graphical desktop, OpenGL and glibc 2.38 or newer. Use `--appimage-extract-and-run` if FUSE is unavailable.
+- On Linux, make the AppImage executable and run it, or install the Debian package with `sudo apt install ./slipwire_1.0.2_amd64.deb`. Both require a graphical desktop, OpenGL and glibc 2.38 or newer. Use `--appimage-extract-and-run` if FUSE is unavailable.
 
 ## Build on Windows x64
 

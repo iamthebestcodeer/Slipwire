@@ -20,6 +20,30 @@ class Run
     public bool Ready => Collected == (1 << Map.Coins.Length) - 1;
 
     public Run() => Restart();
+    public Progress Snapshot() => new(1, Level, Collected, bankedCoins, CheckpointActive,
+        Deaths, StageDeaths, PerfectStages, Time, Clock, Player.X, Player.Y, Won);
+
+    public static Run? Restore(Progress data)
+    {
+        if (!data.IsValid()) return null;
+        var run = new Run
+        {
+            Level = data.Level,
+            Collected = data.Collected,
+            bankedCoins = data.BankedCoins,
+            CheckpointActive = data.Checkpoint,
+            Deaths = data.Deaths,
+            StageDeaths = data.StageDeaths,
+            PerfectStages = data.PerfectStages,
+            Time = data.Time,
+            Clock = data.Clock,
+            Player = new(data.X, data.Y),
+            Won = data.Won,
+            Started = data.Time > 0 || data.Level > 0 || data.Collected != 0 || data.Deaths > 0
+        };
+        return run.Fits(run.Player) ? run : null;
+    }
+
     public void Restart()
     {
         PickupTime = -1;

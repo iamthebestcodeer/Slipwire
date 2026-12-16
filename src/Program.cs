@@ -17,8 +17,9 @@ SetExitKey(KeyboardKey.Null);
 SetTargetFPS(120);
 var view = new View();
 using var audio = new GameAudio();
-Run game = new();
-bool paused = false;
+SaveFile? save = benchmark || tour || smoke ? null : SaveFile.ForCurrentUser();
+Run game = save?.Load() ?? new();
+bool paused = game.Started && !game.Won;
 double accumulator = 0;
 int frames = 0;
 if (benchmark)
@@ -47,11 +48,20 @@ while (!WindowShouldClose())
 
     if (game.Won)
     {
-        if (IsKeyPressed(Enter) || click) game = new();
+        if (IsKeyPressed(Enter) || click)
+        {
+            game = new();
+            save?.Save(game);
+        }
     }
     else if (IsKeyPressed(Escape) || IsKeyPressed(P) || (click && (hover || paused))) paused = !paused;
-    else if (IsKeyPressed(R)) { game.Restart(); paused = false; }
-    else if (paused && IsKeyPressed(N)) { game = new(); paused = false; }
+    else if (IsKeyPressed(R) || (paused && IsKeyPressed(N)))
+    {
+        if (paused && IsKeyPressed(N)) game = new();
+        else game.Restart();
+        save?.Save(game);
+        paused = false;
+    }
 
     if (!paused && (benchmark || tour || IsWindowFocused()) && !game.Won)
     {
@@ -61,7 +71,9 @@ while (!WindowShouldClose())
         if (benchmark) dir = game.Player.X < 3.5f ? Vector2.UnitX : Vector2.Zero;
         while (accumulator >= Run.Step)
         {
-            audio.Play(game.Tick(dir));
+            var cue = game.Tick(dir);
+            if (cue != Cue.None) save?.Save(game);
+            audio.Play(cue);
             accumulator -= Run.Step;
         }
     }
@@ -72,7 +84,7 @@ while (!WindowShouldClose())
     BeginDrawing();
     ClearBackground(View.Paper);
     BeginMode2D(new Camera2D(offset, Vector2.Zero, 0, scale));
-    view.Draw(game, paused, hover, audio);
+    view.Draw(game, paused, hover, audio, save?.Failed == true);
     EndMode2D();
     EndDrawing();
     frames++;
@@ -85,5 +97,6 @@ while (!WindowShouldClose())
     }
     if (smoke && frames == 4) { TakeScreenshot("slipwire-test.png"); break; }
 }
+if (game.Started) save?.Save(game);
 view.Unload();
 CloseWindow();

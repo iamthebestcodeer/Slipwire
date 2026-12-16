@@ -11,6 +11,21 @@ static class RuntimeChecks
         string assets = Path.Combine(AppContext.BaseDirectory, "assets");
         for (int i = 1; i <= Course.All.Length; i++)
             if (!FileExists(Path.Combine(assets, "music", $"{i:00}.ogg"))) throw new Exception("Missing audio");
+        var folder = Directory.CreateTempSubdirectory("slipwire-verify-");
+        try
+        {
+            var sample = new Run { Level = 3, Deaths = 4, Collected = 3 };
+            sample.Player = sample.Map.Bank!.Value;
+            sample.Tick(Vector2.Zero);
+            new SaveFile(folder.FullName).Save(sample);
+            if (new SaveFile(folder.FullName).Load().Snapshot() != sample.Snapshot())
+                throw new Exception("Save verification failed");
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
+
         var game = new Run();
         game.Tick(Vector2.Zero);
         var timer = Stopwatch.StartNew();

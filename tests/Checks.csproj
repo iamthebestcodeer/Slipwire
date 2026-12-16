@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../src/Gameplay/*.cs" />
+    <Compile Include="../src/Platform/SaveFile.cs" />
   </ItemGroup>
 </Project>

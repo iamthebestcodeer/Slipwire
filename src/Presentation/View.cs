@@ -85,7 +85,7 @@ class View
         EndTextureMode();
     }
 
-    public void Draw(Run g, bool paused, bool hover, GameAudio audio)
+    public void Draw(Run g, bool paused, bool hover, GameAudio audio, bool saveFailed)
     {
         var m = g.Map;
         DrawTextureRec(background.Texture, new(0, 0, 1152, -720), Vector2.Zero, Color.White);
@@ -134,7 +134,8 @@ class View
             int x = (int)p.X - 13, y = (int)p.Y - 13;
             Box(x, y, 26, 26, Ink); Box(x + 3, y + 3, 20, 20, Red);
         }
-        string hint = g.Clock - g.LastCoinSave < 1 ? "COINS SAVED!" :
+        string hint = saveFailed ? "SAVE FILE UNAVAILABLE" :
+            g.Clock - g.LastCoinSave < 1 ? "COINS SAVED!" :
             g.Ready ? "GO FOR THE FLAG!" :
             g.HasUnsavedCoins ? "TOUCH GREEN TO SAVE YOUR COINS." :
             g.Collected != 0 ? "COINS SAVED. GRAB THE REST!" : "GRAB THE GOLD. DODGE THE BLUE.";
