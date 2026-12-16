@@ -3,15 +3,13 @@ on: [push, pull_request, workflow_dispatch]
 jobs:
   windows:
     runs-on: windows-latest
-    env:
-      DOTNET_PROCESSOR_COUNT: 3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 11.0.x
       - run: dotnet run --project tests/Checks.csproj -c Release
-      - run: dotnet publish Slipwire.csproj -c Release -r win-x64 -m:3
+      - run: dotnet publish Slipwire.csproj -c Release -r win-x64
       - name: Validate native distribution
         shell: pwsh
         run: |
@@ -36,7 +34,9 @@ jobs:
           $report = "$env:RUNNER_TEMP\performance.txt"
           $test = Start-Process "$dir\Slipwire.exe" -ArgumentList "--verify `"$report`"" -PassThru -Wait
           if ($test.ExitCode -or !(Test-Path $report)) { throw 'Installed game verification failed' }
-          Get-Content $report
+          $result = Get-Content $report -Raw
+          Write-Output $result
+          if (!$result.Contains("Available CPUs: $([Environment]::ProcessorCount).")) { throw 'CPU count mismatch' }
           Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait
           if (Test-Path "$dir\Slipwire.exe") { throw 'Uninstall failed' }
       - uses: actions/upload-artifact@v4

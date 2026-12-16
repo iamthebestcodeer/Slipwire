@@ -4,16 +4,6 @@ using static Raylib_cs.Raylib;
 
 static class RuntimeChecks
 {
-    public static void LimitWindowsCpus()
-    {
-        if (!OperatingSystem.IsWindows()) return;
-        using var process = Process.GetCurrentProcess();
-        ulong available = (ulong)process.ProcessorAffinity;
-        while (BitOperations.PopCount(available) > 3)
-            available ^= 1UL << BitOperations.Log2(available);
-        process.ProcessorAffinity = (nint)available;
-    }
-
     // Exercise the installed binary on build machines without a graphics display.
     public static void Verify(string report)
     {
@@ -34,7 +24,7 @@ static class RuntimeChecks
         }
         long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
         timer.Stop();
-        File.WriteAllText(report, $"360000 simulation ticks in {timer.Elapsed.TotalMilliseconds:F1} ms, {bytes} managed bytes.");
+        File.WriteAllText(report, $"360000 simulation ticks in {timer.Elapsed.TotalMilliseconds:F1} ms, {bytes} managed bytes. Available CPUs: {Environment.ProcessorCount}.");
         if (bytes != 0 || timer.Elapsed.TotalSeconds > 30) throw new Exception("Simulation regression");
     }
 }

@@ -3,7 +3,6 @@ using System.Numerics;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 
-RuntimeChecks.LimitWindowsCpus();
 if (args is ["--verify", var report]) { RuntimeChecks.Verify(report); return; }
 bool benchmark = args.Contains("--benchmark");
 bool tour = args.Contains("--tour");
