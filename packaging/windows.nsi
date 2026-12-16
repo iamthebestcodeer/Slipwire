@@ -1,7 +1,10 @@
 Unicode True
+!ifndef PRODUCT_VERSION
+!define PRODUCT_VERSION "1.0.0"
+!endif
 RequestExecutionLevel user
 Name "Slipwire"
-OutFile "..\dist\Slipwire-1.0.0-win-x64-setup.exe"
+OutFile "..\dist\Slipwire-${PRODUCT_VERSION}-win-x64-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Slipwire"
 Icon "..\assets\slipwire.ico"
 UninstallIcon "..\assets\slipwire.ico"
@@ -21,7 +24,7 @@ Section "Slipwire"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Slipwire.lnk" "$INSTDIR\Slipwire.exe"
   WriteRegStr HKCU "${PRODUCT}" "DisplayName" "Slipwire"
-  WriteRegStr HKCU "${PRODUCT}" "DisplayVersion" "1.0.0"
+  WriteRegStr HKCU "${PRODUCT}" "DisplayVersion" "${PRODUCT_VERSION}"
   WriteRegStr HKCU "${PRODUCT}" "DisplayIcon" "$INSTDIR\Slipwire.exe"
   WriteRegStr HKCU "${PRODUCT}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${PRODUCT}" "NoModify" 1

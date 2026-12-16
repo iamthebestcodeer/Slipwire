@@ -1,0 +1,134 @@
+name: Build and release Slipwire
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      number: ${{ steps.version.outputs.number }}
+    steps:
+      - id: version
+        run: |
+          number=1.0.0
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+            number=${GITHUB_REF_NAME#v}
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet run --project tests/Checks.csproj -c Release
+      - run: dotnet publish Slipwire.csproj -c Release -r win-x64 -p:Version=$env:VERSION
+      - name: Validate native distribution
+        shell: pwsh
+        run: |
+          $output = 'bin/Release/net11.0/win-x64/publish'
+          foreach ($file in 'Slipwire.exe','raylib.dll','assets/SpaceGrotesk.ttf','assets/clear.wav','assets/save.wav','assets/hit.wav','assets/pickup.wav') {
+            if (!(Test-Path "$output/$file")) { throw "Missing $file" }
+          }
+          if (Test-Path "$output/coreclr.dll") { throw 'Expected a Native AOT build' }
+          if ((Get-ChildItem "$output/assets/music/*.ogg").Count -ne 30) { throw 'Incomplete music' }
+      - name: Build and test the per-user installer
+        shell: pwsh
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (!(Test-Path $compiler)) { choco install nsis --yes --no-progress }
+          New-Item -ItemType Directory -Force dist
+          & $compiler "/DPRODUCT_VERSION=$env:VERSION" packaging/windows.nsi
+          if ($LASTEXITCODE) { throw 'NSIS failed' }
+          $setup = (Get-Item dist/*setup.exe).FullName
+          $install = Start-Process $setup -ArgumentList '/S' -PassThru -Wait
+          if ($install.ExitCode) { throw 'Install failed' }
+          $dir = "$env:LOCALAPPDATA\Programs\Slipwire"
+          $report = "$env:RUNNER_TEMP\performance.txt"
+          $test = Start-Process "$dir\Slipwire.exe" -ArgumentList "--verify `"$report`"" -PassThru -Wait
+          if ($test.ExitCode -or !(Test-Path $report)) { throw 'Installed game verification failed' }
+          $result = Get-Content $report -Raw
+          Write-Output $result
+          if (!$result.Contains("Available CPUs: $([Environment]::ProcessorCount).")) { throw 'CPU count mismatch' }
+          Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait
+          if (Test-Path "$dir\Slipwire.exe") { throw 'Uninstall failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slipwire-Windows
+          path: dist/*setup.exe
+          if-no-files-found: error
+
+  linux:
+    needs: version
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+      - name: Install packaging and graphics dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clang zlib1g-dev squashfs-tools xvfb xauth libgl1-mesa-dri libxrandr2 libxi6 libxcursor1 libxinerama1
+      - run: dotnet run --project tests/Checks.csproj -c Release
+      - run: ./packaging/linux.sh
+      - name: Verify both Linux distributions
+        run: |
+          dpkg-deb -x dist/*.deb "$RUNNER_TEMP/deb"
+          "$RUNNER_TEMP/deb/usr/bin/slipwire" --verify "$RUNNER_TEMP/deb.txt"
+          dist/*.AppImage --appimage-extract-and-run --verify "$RUNNER_TEMP/image.txt"
+          for file in "$RUNNER_TEMP/deb.txt" "$RUNNER_TEMP/image.txt"; do
+            cat "$file"
+            grep -F "Available CPUs: $(nproc)." "$file"
+          done
+          xvfb-run -a "$RUNNER_TEMP/deb/usr/bin/slipwire" --smoke
+          test -s "$RUNNER_TEMP/deb/usr/lib/slipwire/slipwire-test.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slipwire-Linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag' && github.event_name == 'push'
+    needs: [version, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Slipwire-*
+          merge-multiple: true
+          path: dist
+      - name: Publish verified packages and checksums
+        working-directory: dist
+        run: |
+          files=("Slipwire-$VERSION-win-x64-setup.exe" "Slipwire-$VERSION-x86_64.AppImage" "slipwire_${VERSION}_amd64.deb")
+          sha256sum "${files[@]}" > SHA256SUMS
+          sed "s/@VERSION@/$VERSION/g" ../packaging/release.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Slipwire $VERSION" --notes-file notes.md --draft "${files[@]}" SHA256SUMS
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

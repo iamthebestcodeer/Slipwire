@@ -57,3 +57,7 @@ Run `./play.sh --tour` or `play.cmd --tour` to cycle through all 30 courses, che
 The grid and patrol anchors live in `src/Gameplay/Levels*.cs`. The music is pre-rendered. Run `python3 tools/soundtrack.py` with NumPy, SciPy and FFmpeg installed to regenerate it from the original arrangements.
 
 Space Grotesk is distributed under the SIL Open Font License in assets/OFL.txt.
+
+## Publish a release
+
+Push a semantic version tag such as `v1.0.0` on the desired commit. GitHub Actions builds on Windows and Linux, checks the installer and both Linux packages, then publishes those exact artifacts and SHA256SUMS as a GitHub release. Branch and pull request builds only run checks and upload build artifacts.
