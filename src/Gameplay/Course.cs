@@ -12,6 +12,7 @@ sealed partial class Course
     public Patrol[] Patrols { get; }
     readonly string[] rows;
 
+    public static bool IsGreen(char tile) => tile is 'S' or 'F' or 'C';
     public char Tile(int x, int y) => x is >= 0 and < Width && y is >= 0 and < Height ? rows[y][x] : '#';
     public char Tile(Vector2 p) => Tile((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y));
     public static Vector2 Center(int x, int y) => new(x + .5f, y + .5f);

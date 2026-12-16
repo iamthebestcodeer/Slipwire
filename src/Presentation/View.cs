@@ -80,7 +80,7 @@ class View
                     if (tile == '#') continue;
                     int x = X + i * T, y = Y + j * T;
                     if (pass == 0) Box(x - 6, y - 6, T + 12, T + 12, Ink);
-                    else Box(x, y, T, T, tile is 'S' or 'F' or 'C' ? Mint : (i + j) % 2 == 0 ? White : Hex(0xe6e6ff));
+                    else Box(x, y, T, T, Course.IsGreen(tile) ? Mint : (i + j) % 2 == 0 ? White : Hex(0xe6e6ff));
                 }
         EndTextureMode();
     }
@@ -118,7 +118,7 @@ class View
             }
         }
         Flag((int)At(m.Finish).X, (int)At(m.Finish).Y, Ink);
-        if (m.Bank is Vector2 bank) Flag((int)At(bank).X, (int)At(bank).Y, g.Saved ? Blue : Muted);
+        if (m.Bank is Vector2 bank) Flag((int)At(bank).X, (int)At(bank).Y, g.CheckpointActive ? Blue : Muted);
         if (g.Respawn > 0)
         {
             float f = 1 - g.Respawn / .24f;
@@ -134,7 +134,10 @@ class View
             int x = (int)p.X - 13, y = (int)p.Y - 13;
             Box(x, y, 26, 26, Ink); Box(x + 3, y + 3, 20, 20, Red);
         }
-        string hint = g.Ready ? "GO FOR THE FLAG!" : m.Bank.HasValue ? "THE MIDDLE FLAG SAVES YOUR COINS." : "GRAB THE GOLD. DODGE THE BLUE.";
+        string hint = g.Clock - g.LastCoinSave < 1 ? "COINS SAVED!" :
+            g.Ready ? "GO FOR THE FLAG!" :
+            g.HasUnsavedCoins ? "TOUCH GREEN TO SAVE YOUR COINS." :
+            g.Collected != 0 ? "COINS SAVED. GRAB THE REST!" : "GRAB THE GOLD. DODGE THE BLUE.";
         Text(hint, 576, 588, 30, Ink, .5f, 1);
         if (paused || g.Won)
         {

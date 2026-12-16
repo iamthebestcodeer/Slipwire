@@ -5,6 +5,7 @@ static class Checks
     public static void RunAll()
     {
         if (Course.All.Length != 30) throw new Exception("Expected 30 courses");
+        CheckGreenPads();
         var game = new Run();
         game.Player = game.Map.Finish;
         if (game.Tick(Vector2.Zero) == Cue.Clear) throw new Exception("Early exit");
@@ -47,6 +48,49 @@ static class Checks
             catch (Exception e) { failures++; Console.WriteLine($"{map.Name}: {e.Message}"); }
         }
         if (failures > 0) throw new Exception($"{failures} courses failed");
+    }
+
+    static void CheckGreenPads()
+    {
+        for (int level = 0; level < Course.All.Length; level++)
+        {
+            var game = new Run { Level = level };
+            var map = game.Map;
+            for (int y = 0; y < Course.Height; y++)
+                for (int x = 0; x < Course.Width; x++)
+                {
+                    if (map.Tile(x, y) is not ('S' or 'C' or 'F')) continue;
+                    game.Restart();
+                    if (game.Tick(Vector2.Zero) != Cue.None) throw new Exception("Empty spawn played save cue");
+                    game.Collected = 5;
+                    game.Player = Course.Center(x, y);
+                    if (game.Tick(Vector2.Zero) != Cue.Save || game.Tick(Vector2.Zero) != Cue.None)
+                        throw new Exception($"{map.Name}: expected one save at {x},{y}");
+                    game.Collected |= 2;
+                    game.Player = map.Patrols[0].Position(game.Clock + Run.Step);
+                    var spawn = map.Tile(x, y) == 'C' ? map.Bank : map.Start;
+                    if (game.Tick(Vector2.Zero) != Cue.Hit || game.Collected != 5 || game.Player != spawn)
+                        throw new Exception($"{map.Name}: incorrect respawn after saving at {x},{y}");
+                }
+        }
+
+        var run = new Run { Level = 3 };
+        run.Restart();
+        run.Player = run.Map.Bank!.Value;
+        run.Tick(Vector2.Zero);
+        run.Collected = 1;
+        run.Player = run.Map.Start;
+        run.Tick(Vector2.Zero);
+        run.Collected |= 4;
+        run.Player = run.Map.Finish;
+        run.Tick(Vector2.Zero);
+        run.Player = run.Map.Patrols[0].Position(run.Clock + Run.Step);
+        if (run.Tick(Vector2.Zero) != Cue.Hit || run.Collected != 5 || run.Player != run.Map.Bank)
+            throw new Exception("Saving more coins changed the checkpoint");
+        run.Restart();
+        if (run.Collected != 0 || run.Player != run.Map.Start) throw new Exception("Retry kept saved progress");
+        run.Player = run.Map.Patrols[0].Position(Run.Step);
+        if (run.Tick(Vector2.Zero) != Cue.Hit || run.Collected != 0) throw new Exception("Stale coins after retry");
     }
 
     record struct Node(Vector2 Position, int Tick);

@@ -5,23 +5,27 @@ enum Cue { None, Pickup, Save, Hit, Clear }
 class Run
 {
     public const float Half = .23f, Radius = .255f, Step = 1f / 120;
-    public int Level, Deaths, Collected, Bank;
+    public int Level, Deaths, Collected;
+    int bankedCoins;
+    public double LastCoinSave { get; private set; }
     public double Time, Clock;
     public float Respawn;
     public int PerfectStages, StageDeaths;
     public double PickupTime = -1;
     public Vector2 PickupPosition;
-    public bool Won, Started, Saved;
+    public bool Won, Started, CheckpointActive;
     public Course Map => Course.All[Level];
     public Vector2 Player, Hit;
+    public bool HasUnsavedCoins => bankedCoins != Collected;
     public bool Ready => Collected == (1 << Map.Coins.Length) - 1;
 
     public Run() => Restart();
     public void Restart()
     {
         PickupTime = -1;
-        Saved = false;
-        Collected = Bank = 0;
+        CheckpointActive = false;
+        Collected = bankedCoins = 0;
+        LastCoinSave = -1;
         Clock = Respawn = 0;
         Player = Map.Start;
     }
@@ -66,8 +70,8 @@ class Run
             StageDeaths++;
             Deaths++;
             Hit = Player;
-            Player = Saved ? Map.Bank!.Value : Map.Start;
-            Collected = Bank;
+            Player = CheckpointActive ? Map.Bank!.Value : Map.Start;
+            Collected = bankedCoins;
             Respawn = .24f;
             return Cue.Hit;
         }
@@ -82,11 +86,16 @@ class Run
             PickupPosition = coin;
             cue = Cue.Pickup;
         }
-        if (tile == 'C')
+        if (Course.IsGreen(tile) && HasUnsavedCoins)
         {
-            if (!Saved || Bank != Collected) cue = Cue.Save;
-            Saved = true;
-            Bank = Collected;
+            bankedCoins = Collected;
+            LastCoinSave = Clock;
+            cue = Cue.Save;
+        }
+        if (tile == 'C' && !CheckpointActive)
+        {
+            CheckpointActive = true;
+            cue = Cue.Save;
         }
         if (tile == 'F' && Ready)
         {

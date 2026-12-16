@@ -2,11 +2,13 @@
 
 Thirty precision courses built in C# with Raylib-cs and .NET 11 Native AOT.
 
-![Short Circuit, the first of 30 courses](docs/gameplay.png)
+[![Slipwire gameplay showing a coin saved on green and kept after a collision](docs/preview.gif)](https://raw.githubusercontent.com/iamthebestcodeer/Slipwire/main/docs/gameplay.mp4)
 
-Use WASD or the arrow keys to dodge the blue patrols, collect every gold coin and reach the flag. Green checkpoint pads save collected coins. Watch for spinning arms and crossing patrols. The start and finish can be on any side of the board. A gold segment under the course title marks a stage cleared without dying. The timer starts with your first move.
+[Watch the full gameplay video with sound](https://raw.githubusercontent.com/iamthebestcodeer/Slipwire/main/docs/gameplay.mp4) · 18 seconds · 60 FPS
 
-- R retries the stage. It resets your checkpoint and keeps your deaths.
+Use WASD or the arrow keys to dodge the blue patrols, collect every gold coin and reach the flag. Touch any green tile to save the coins you have collected, even at the start or an incomplete finish. After a death, you keep those coins and respawn at the start or the middle checkpoint if activated. Watch for spinning arms and crossing patrols. The start and finish can be on any side of the board. A gold segment under the course title marks a stage cleared without dying. The timer starts with your first move.
+
+- R retries the stage. It clears saved coins and the checkpoint but keeps your death count.
 - Esc or P pauses. Press N while paused to start a fresh run.
 - M toggles sound. Pausing lowers the music and shows your time.
 - F11 toggles borderless fullscreen.
@@ -17,7 +19,7 @@ Use WASD or the arrow keys to dodge the blue patrols, collect every gold coin an
 [GitHub Releases](https://github.com/iamthebestcodeer/Slipwire/releases/latest) provides self-contained x64 builds. No .NET installation is required to play.
 
 - On Windows, run the setup executable and launch Slipwire from the Start menu. The installer is unsigned and installs for your user account.
-- On Linux, make the AppImage executable and run it, or install the Debian package with `sudo apt install ./slipwire_1.0.0_amd64.deb`. Both require a graphical desktop, OpenGL and glibc 2.38 or newer. Use `--appimage-extract-and-run` if FUSE is unavailable.
+- On Linux, make the AppImage executable and run it, or install the Debian package with `sudo apt install ./slipwire_1.0.1_amd64.deb`. Both require a graphical desktop, OpenGL and glibc 2.38 or newer. Use `--appimage-extract-and-run` if FUSE is unavailable.
 
 ## Build on Windows x64
 
