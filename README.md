@@ -1,0 +1,51 @@
+# Slipwire
+
+Thirty precision courses built in C# with Raylib-cs and .NET 11 Native AOT.
+
+Use WASD or the arrow keys to dodge the blue patrols, collect every gold coin and reach the flag. Green checkpoint pads save collected coins. Watch for spinning arms and crossing patrols. The start and finish can be on any side of the board. A gold segment under the course title marks a stage cleared without dying. The timer starts with your first move.
+
+- R retries the stage. It resets your checkpoint and keeps your deaths.
+- Esc or P pauses. Press N while paused to start a fresh run.
+- M toggles sound. Pausing lowers the music and shows your time.
+- F11 toggles borderless fullscreen.
+- Enter starts another run after victory.
+
+## Play a release
+
+[GitHub Releases](https://github.com/iamthebestcodeer/Slipwire/releases/latest) provides self-contained x64 builds. No .NET installation is required to play.
+
+- On Windows, run the setup executable and launch Slipwire from the Start menu. The installer is unsigned and installs for your user account.
+- On Linux, make the AppImage executable and run it, or install the Debian package with `sudo apt install ./slipwire_1.0.0_amd64.deb`. Both require a graphical desktop, OpenGL and glibc 2.38 or newer. Use `--appimage-extract-and-run` if FUSE is unavailable.
+
+## Build on Windows x64
+
+Run `play.cmd`. The launcher uses logical CPUs 0–2. It runs an adjacent packaged executable or the local Release publish. For a first build from source, install the .NET 11 SDK and Visual Studio with the Desktop development with C++ workload and Windows SDK. The launcher builds automatically if the executable is missing. Rebuild after source changes with `dotnet publish Slipwire.csproj -c Release -r win-x64 -m:3`.
+
+## Build on Linux x64
+
+Install the .NET 11 SDK, clang and zlib development headers to build from source.
+
+```bash
+DOTNET_PROCESSOR_COUNT=3 taskset -c 0-2 dotnet publish -c Release -r linux-x64 -m:3
+./play.sh
+```
+
+The launcher restricts the process to logical CPUs 0–2, disables Mesa's shader cache worker and selects the integrated GPU at PCI 00:02.0 when available on display 0. Keep the native library and assets alongside the executable.
+
+## Development
+
+- `src/Gameplay` contains the courses, patrol paths, movement, collision rules and scoring.
+- `src/Presentation` renders the game and plays music and sound cues.
+- `src/Platform` handles input sampling and frame timing.
+- `src/Program.cs` connects the game loop to Raylib.
+- `tests` runs the simulation without a window, audio device or graphics driver.
+
+Run `dotnet run --project tests -c Release` to verify every route, checkpoints, perfect clears and repeated late-game deaths.
+
+The renderer targets 120 FPS with fixed 120 Hz gameplay. Use `./play.sh --benchmark --1080p` or `play.cmd --benchmark --1080p` for 18,000 measured frames on the last course after 60 warmup frames. The benchmark repeatedly drives into a patrol and exits automatically. On Linux, frame statistics are printed every 1,200 frames.
+
+Run `./play.sh --tour` or `play.cmd --tour` to cycle through all 30 courses, check track playback and return to the opening track. Each course has a dedicated stereo loop. Tracks crossfade on level changes and continue through retries.
+
+The grid and patrol anchors live in `src/Gameplay/Levels*.cs`. The music is pre-rendered. Run `python3 tools/soundtrack.py` with NumPy, SciPy and FFmpeg installed to regenerate it from the original arrangements.
+
+Space Grotesk is distributed under the SIL Open Font License in assets/OFL.txt.
