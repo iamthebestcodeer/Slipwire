@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slipwire</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #bcbdf5; }
+    canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+    #status {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      font: 700 24px system-ui, sans-serif; color: #101023; letter-spacing: .08em;
+    }
+    .ready #status { display: none; }
+  </style>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="status">LOADING…</div>
+</body>
+</html>

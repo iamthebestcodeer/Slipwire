@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Slipwire</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Relink the runtime with raylib, and compile the game to WebAssembly ahead of time on publish. -->
+    <WasmBuildNative>true</WasmBuildNative>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <CompressionEnabled>false</CompressionEnabled>
+    <EmccExtraLDFlags>-sINITIAL_MEMORY=134217728</EmccExtraLDFlags>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/**/*.cs" Exclude="../src/Program.cs;../src/Platform/RuntimeChecks.cs" />
+    <PackageReference Include="Raylib-cs" Version="8.1.0" />
+    <!-- wwwroot/assets links to the shared assets folder. Mount the files the game loads in the WebAssembly file system. -->
+    <_GameAsset Include="wwwroot/assets/**/*.ttf;wwwroot/assets/**/*.wav;wwwroot/assets/**/*.ogg" />
+    <WasmFilesToIncludeInFileSystem Include="@(_GameAsset->'assets/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </ItemGroup>
+</Project>

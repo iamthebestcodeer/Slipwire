@@ -106,9 +106,57 @@ jobs:
             dist/*.deb
           if-no-files-found: error
 
+  web:
+    needs: version
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet workload install wasm-tools
+      - run: dotnet publish web/Slipwire.Web.csproj -c Release -p:Version=$VERSION
+      - name: Play the build in headless Chrome
+        run: |
+          site=web/bin/Release/net11.0/publish/wwwroot
+          test $(ls "$site"/assets/music/*.ogg | wc -l) -eq 30
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$site" &
+          sleep 1
+          node tools/web-check.mjs http://127.0.0.1:8765/
+      - name: Package for itch.io and GitHub Pages
+        run: |
+          mkdir dist
+          cd web/bin/Release/net11.0/publish/wwwroot
+          zip -qr "$GITHUB_WORKSPACE/dist/Slipwire-$VERSION-web.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slipwire-Web
+          path: dist/*-web.zip
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: web/bin/Release/net11.0/publish/wwwroot
+
+  pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
   release:
     if: github.ref_type == 'tag' && github.event_name == 'push'
-    needs: [version, windows, linux]
+    needs: [version, windows, linux, web]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -127,7 +175,7 @@ jobs:
       - name: Publish verified packages and checksums
         working-directory: dist
         run: |
-          files=("Slipwire-$VERSION-win-x64-setup.exe" "Slipwire-$VERSION-x86_64.AppImage" "slipwire_${VERSION}_amd64.deb")
+          files=("Slipwire-$VERSION-win-x64-setup.exe" "Slipwire-$VERSION-x86_64.AppImage" "slipwire_${VERSION}_amd64.deb" "Slipwire-$VERSION-web.zip")
           sha256sum "${files[@]}" > SHA256SUMS
           sed "s/@VERSION@/$VERSION/g" ../packaging/release.md > notes.md
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "Slipwire $VERSION" --notes-file notes.md --draft "${files[@]}" SHA256SUMS
