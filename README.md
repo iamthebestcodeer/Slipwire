@@ -6,7 +6,7 @@ Thirty precision courses built in C# with Raylib-cs and .NET 11 Native AOT.
 
 [![Slipwire gameplay showing a coin saved on green and kept after a collision](docs/preview.gif)](https://raw.githubusercontent.com/iamthebestcodeer/Slipwire/main/docs/gameplay.mp4)
 
-[Watch the trailer](https://raw.githubusercontent.com/iamthebestcodeer/Slipwire/main/docs/trailer.mp4) · 45 seconds · 1080p60 · [Gameplay clip](https://raw.githubusercontent.com/iamthebestcodeer/Slipwire/main/docs/gameplay.mp4) · 18 seconds
+[Watch the trailer](https://raw.githubusercontent.com/iamthebestcodeer/Slipwire/main/docs/trailer.mp4) · 46 seconds · 1080p60 · [Gameplay clip](https://raw.githubusercontent.com/iamthebestcodeer/Slipwire/main/docs/gameplay.mp4) · 18 seconds
 
 ## Screenshots
 
